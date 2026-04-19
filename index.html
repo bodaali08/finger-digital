@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بصمة ديجيتال - منصة استراتيجيات المحتوى</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals & Basma Navy (Stone, Amber, Slate, Emerald) -->
+    <!-- Application Structure Plan: The application uses a "Dashboard/Strategy Selector" approach. It allows the user (agency marketer) to select a target audience/objective tab. Upon selection, the application dynamically updates to display the specific copywriting template, alongside a data visualization (Radar Chart) simulating the expected performance metrics of that specific template. This structure was chosen because it transforms static text templates into an interactive strategic planning tool, helping users not just copy-paste, but understand the *impact* and *purpose* of each template. -->
+    <!-- Visualization & Content Choices: Source: Facebook Post Templates -> Goal: Compare expected performance of different copy angles -> Viz Method: Radar Chart -> Interaction: Tab selection updates chart dataset and text content -> Justification: Radar charts perfectly illustrate the trade-offs in marketing copy (e.g., high conversion vs high reach) without implying strict timelines. -> Library: Chart.js Canvas API. -> Confirming NO SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #fafaf9; color: #1c1917; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 400px; }
+        }
+        .tab-btn { transition: all 0.3s ease; }
+        .tab-btn.active { background-color: #1e293b; color: #ffffff; border-color: #1e293b; transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .tab-btn:not(.active) { background-color: #ffffff; color: #44403c; border-color: #e7e5e4; }
+        .tab-btn:not(.active):hover { background-color: #f5f5f4; border-color: #d6d3d1; }
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Floating WhatsApp Pulse */
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            background-color: #25d366;
+            color: white;
+            border-radius: 50px;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(37, 211, 102, 0.3);
+            z-index: 1000;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+        }
+        .whatsapp-btn:hover { transform: scale(1.05); }
+        
+        .brand-scroller {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+        .brand-track {
+            display: inline-flex;
+            animation: scroll 30s linear infinite;
+        }
+        @keyframes scroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(50%); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-stone-900">
+
+    <!-- Floating WhatsApp -->
+    <a href="https://wa.me/201029871397" target="_blank" class="whatsapp-btn">
+        <span>تواصل معنا عبر واتساب</span>
+        <span class="text-2xl">💬</span>
+    </a>
+
+    <div class="max-w-6xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        
+        <header class="mb-6 text-center fade-in">
+            <div class="inline-block bg-slate-800 text-white px-4 py-1 rounded-full text-sm font-bold mb-3 tracking-wide">
+                بصمة ديجيتال | Basma Digital
+            </div>
+            <h1 class="text-3xl md:text-5xl font-extrabold text-slate-800 mb-4 tracking-tight">
+                منصة استراتيجيات المحتوى الإعلاني
+            </h1>
+            <p class="text-lg text-stone-500 max-w-2xl mx-auto">
+                أدوات "بصمة ديجيتال" الاحترافية لمساعدة البراندات على النمو والسيطرة على السوق.
+            </p>
+        </header>
+
+        <!-- Brands Section (Social Proof) -->
+        <div class="mb-10 bg-white border border-stone-200 rounded-2xl py-4 fade-in" style="animation-delay: 0.1s;">
+            <p class="text-center text-xs font-bold text-stone-400 mb-3 uppercase tracking-widest">براندات وضعت بصمتها معنا</p>
+            <div class="brand-scroller">
+                <div class="brand-track gap-8 md:gap-16 px-4">
+                    <div class="text-lg font-extrabold text-stone-300">ALEX CLOTHING</div>
+                    <div class="text-lg font-extrabold text-stone-300">ELEGANCE STORE</div>
+                    <div class="text-lg font-extrabold text-stone-300">MODERN HOME</div>
+                    <div class="text-lg font-extrabold text-stone-300">TECH GEAR</div>
+                    <div class="text-lg font-extrabold text-stone-300">URBAN WEAR</div>
+                    <div class="text-lg font-extrabold text-stone-300">KIDS WORLD</div>
+                    <!-- Duplicate for infinite scroll effect -->
+                    <div class="text-lg font-extrabold text-stone-300">ALEX CLOTHING</div>
+                    <div class="text-lg font-extrabold text-stone-300">ELEGANCE STORE</div>
+                    <div class="text-lg font-extrabold text-stone-300">MODERN HOME</div>
+                    <div class="text-lg font-extrabold text-stone-300">TECH GEAR</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-2 md:p-3 mb-8 flex flex-col md:flex-row gap-2 fade-in" style="animation-delay: 0.2s;">
+            <button id="btn-sales" class="tab-btn active flex-1 py-3 px-4 rounded-xl border text-center font-bold text-sm md:text-base flex items-center justify-center gap-2" onclick="appState.setStrategy('sales')">
+                <span class="text-xl">📈</span> المبيعات والتجارة
+            </button>
+            <button id="btn-fashion" class="tab-btn flex-1 py-3 px-4 rounded-xl border text-center font-bold text-sm md:text-base flex items-center justify-center gap-2" onclick="appState.setStrategy('fashion')">
+                <span class="text-xl">🛍️</span> البراندينج والملابس
+            </button>
+            <button id="btn-corporate" class="tab-btn flex-1 py-3 px-4 rounded-xl border text-center font-bold text-sm md:text-base flex items-center justify-center gap-2" onclick="appState.setStrategy('corporate')">
+                <span class="text-xl">🏢</span> الشركات (B2B)
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 fade-in" style="animation-delay: 0.3s;">
+            
+            <div class="lg:col-span-7 space-y-6">
+                
+                <div class="bg-white rounded-3xl shadow-sm border border-stone-200 overflow-hidden">
+                    <div class="bg-slate-800 px-6 py-4 flex justify-between items-center">
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <span class="text-amber-400">📝</span> القالب الإعلاني
+                        </h2>
+                        <button class="text-slate-300 hover:text-white text-sm bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded transition-colors" onclick="appState.copyText()">
+                            📋 نسخ النص
+                        </button>
+                    </div>
+                    
+                    <div class="p-6 md:p-8" id="copy-container">
+                        
+                        <div class="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-4 relative">
+                            <div class="absolute -top-3 right-4 bg-amber-400 text-amber-950 text-xs font-bold px-2 py-1 rounded">الخطاف (Hook)</div>
+                            <p id="content-hook" class="text-lg font-bold text-slate-800 leading-relaxed mt-2"></p>
+                        </div>
+
+                        <div class="mb-6">
+                            <h3 class="text-sm font-bold text-stone-400 mb-2 uppercase tracking-wider">محتوى الرسالة من "بصمة ديجيتال"</h3>
+                            <p id="content-body" class="text-stone-700 leading-loose text-base"></p>
+                        </div>
+
+                        <div class="mb-6 bg-stone-50 rounded-xl p-5 border border-stone-100">
+                            <h3 class="font-bold text-slate-800 mb-3 border-b border-stone-200 pb-2">لماذا "بصمة ديجيتال" هي الاختيار الصح؟</h3>
+                            <ul id="content-features" class="space-y-3 text-stone-600">
+                            </ul>
+                        </div>
+
+                        <div class="bg-blue-50 border-r-4 border-blue-500 rounded-l-xl p-4">
+                            <p id="content-cta" class="font-bold text-blue-900 leading-relaxed"></p>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="lg:col-span-5 space-y-6">
+                
+                <div class="bg-white rounded-3xl shadow-sm border border-stone-200 p-6">
+                    <h2 class="text-lg font-bold text-slate-800 mb-2 text-center">تحليل الأداء المتوقع لبيزنسك</h2>
+                    <p class="text-xs text-stone-500 text-center mb-6">مؤشرات الأداء بناءً على استراتيجياتنا الإعلانية</p>
+                    
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 rounded-3xl shadow-sm p-6 text-white relative overflow-hidden">
+                    <div class="absolute -left-10 -top-10 opacity-10 text-9xl">💡</div>
+                    <h3 class="text-lg font-bold text-amber-400 mb-4">نصائح بصمة ديجيتال للنشر</h3>
+                    <ul class="space-y-4 text-sm leading-relaxed text-slate-200 relative z-10">
+                        <li class="flex gap-2 items-start">
+                            <span class="text-amber-400 mt-1">📸</span>
+                            <span><strong>الصور المرفقة:</strong> استخدم لقطات الشاشة (Screenshots) من أعمالنا السابقة لزيادة الثقة.</span>
+                        </li>
+                        <li class="flex gap-2 items-start">
+                            <span class="text-amber-400 mt-1">🔥</span>
+                            <span><strong>التفاعل الأولي:</strong> أول 10 دقائق من النشر هي الأهم، رد على كل كومنت فوراً.</span>
+                        </li>
+                        <li class="flex gap-2 items-start">
+                            <span class="text-amber-400 mt-1">⚡</span>
+                            <span><strong>قفل المبيعات:</strong> حول المحادثة من استفسار لطلب أوردر باستخدام "زر الواتساب".</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <footer class="mt-12 text-center text-stone-400 text-sm border-t border-stone-200 pt-8">
+            <p class="font-bold text-slate-700">بصمة ديجيتال - وكالتك المتكاملة للنمو الرقمي</p>
+            <p class="mt-1">جميع الحقوق محفوظة © 2024 | 01029871397</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const reportData = {
+            'sales': {
+                id: 'sales',
+                title: 'التركيز على النتائج والمبيعات',
+                hook: 'لو لسه بتعد "اللايكات" والمنافسين بتوعك بيعدوا "الأرباح".. يبقى فيه حلقة مفقودة في البيزنس بتاعك! 🛑',
+                body: 'التسويق مش مجرد صورة حلوة، التسويق هو أرقام ونتائج (Results). إحنا في بصمة ديجيتال مش بنقدم لك وعود، إحنا بنقدم لك "خطة مبيعات" متكاملة.',
+                features: [
+                    '✅ <strong>إدارة حملات إعلانية احترافية:</strong> بنوصلك للعميل الجاهز للشراء بأقل تكلفة ممكنة.',
+                    '✅ <strong>تصميمات تخطف العين:</strong> بنعمل براندينج يخلي العميل يثق في منتجك فوراً.',
+                    '✅ <strong>تحليل أداء ذكي:</strong> تقارير دورية توضح لك العائد على كل جنيه بتصرفه.'
+                ],
+                cta: '👇 شوف نتائج حملاتنا السابقة، وابعتلنا "تفاصيل" أو تواصل معنا مباشرة عبر الواتساب!',
+                chartData: [95, 90, 60, 70, 85], 
+                chartColor: 'rgba(245, 158, 11, 0.6)', 
+                chartBorder: 'rgba(245, 158, 11, 1)'
+            },
+            'fashion': {
+                id: 'fashion',
+                title: 'التركيز على البراندينج والملابس',
+                hook: 'من "المصنع" لـ "يد العميل".. بصمة ديجيتال بتبني لك الإمبراطورية اللي تليق بإنتاجك! 👕🧥',
+                body: 'لو عندك مصنع أو براند ملابس، شكلك على السوشيال ميديا هو واجهة محلك. بصمة ديجيتال بتحول صفحتك لمعرض فخم.',
+                features: [
+                    '✨ <strong>تصميم متجر إلكتروني:</strong> واجهة احترافية تزيد من معدل التحويل والطلبات.',
+                    '✨ <strong>صناعة محتوى مرئي:</strong> إظهار تفاصيل الخامة وجودة اللبس في كل تصميم.',
+                    '✨ <strong>إدارة مبيعات (Moderation):</strong> فريق رد سريع مدرب على قفل الأوردرات.'
+                ],
+                cta: '👇 تواصل معنا الآن لرفع مستوى براند الملابس الخاص بك لمستوى الاحتراف.',
+                chartData: [75, 70, 95, 85, 80],
+                chartColor: 'rgba(59, 130, 246, 0.6)', 
+                chartBorder: 'rgba(59, 130, 246, 1)'
+            },
+            'corporate': {
+                id: 'corporate',
+                title: 'التركيز على توفير الصداع والاحترافية',
+                hook: 'ليه تدفع مرتب لـ 4 موظفين، لما ممكن تتعاقد مع "بصمة ديجيتال" وبسعر موظف واحد؟ 🤔',
+                body: 'تعبت من الموديريتور اللي بيتأخر أو الديزاينر اللي بيختفي؟ بصمة ديجيتال بتوفر لك فريق كامل (ديزاينر، كاتب محتوى، متخصص إعلانات) بيشتغلوا لهدف واحد: نجاحك.',
+                features: [
+                    '1️⃣ بناء هوية بصرية قوية تعكس قيمة شركتك.',
+                    '2️⃣ خطة محتوى شهرية تضمن تفاعل مستمر.',
+                    '3️⃣ حملات إعلانية مدروسة تستهدف جمهورك الحقيقي.',
+                    '4️⃣ تقارير أداء أسبوعية لضمان الشفافية والنمو.'
+                ],
+                cta: '👇 ركز أنت في تطوير منتجك وسيب لنا إدارة السوشيال ميديا بالكامل. ابعتلنا دلوقتي!',
+                chartData: [85, 95, 65, 60, 95],
+                chartColor: 'rgba(30, 41, 59, 0.6)', 
+                chartBorder: 'rgba(30, 41, 59, 1)'
+            }
+        };
+
+        let radarChartInstance = null;
+
+        const appState = {
+            currentStrategy: 'sales',
+            
+            init() {
+                this.initChart();
+                this.setStrategy('sales');
+            },
+
+            setStrategy(strategyId) {
+                this.currentStrategy = strategyId;
+                const data = reportData[strategyId];
+
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                document.getElementById(`btn-${strategyId}`).classList.add('active');
+
+                const container = document.getElementById('copy-container');
+                container.classList.remove('fade-in');
+                void container.offsetWidth; 
+                container.classList.add('fade-in');
+
+                document.getElementById('content-hook').innerHTML = data.hook;
+                document.getElementById('content-body').innerHTML = data.body;
+                document.getElementById('content-cta').innerHTML = data.cta;
+                
+                const featuresList = document.getElementById('content-features');
+                featuresList.innerHTML = '';
+                data.features.forEach(feature => {
+                    const li = document.createElement('li');
+                    li.innerHTML = feature;
+                    featuresList.appendChild(li);
+                });
+
+                this.updateChart(data);
+            },
+
+            initChart() {
+                const ctx = document.getElementById('performanceChart').getContext('2d');
+                Chart.defaults.font.family = "'Cairo', sans-serif";
+                
+                radarChartInstance = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['معدل التحويل', 'العائد المادي', 'الوصول', 'التفاعل', 'جودة العميل'],
+                        datasets: [{
+                            label: 'توقعات بصمة ديجيتال',
+                            data: [0, 0, 0, 0, 0],
+                            backgroundColor: 'rgba(200, 200, 200, 0.2)',
+                            borderColor: 'rgba(200, 200, 200, 1)',
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#000',
+                            borderWidth: 2,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                ticks: { display: false, min: 0, max: 100 },
+                                pointLabels: { font: { size: 12, weight: 'bold' } }
+                            }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            },
+
+            updateChart(data) {
+                if(radarChartInstance) {
+                    radarChartInstance.data.datasets[0].data = data.chartData;
+                    radarChartInstance.data.datasets[0].backgroundColor = data.chartColor;
+                    radarChartInstance.data.datasets[0].borderColor = data.chartBorder;
+                    radarChartInstance.update();
+                }
+            },
+
+            copyText() {
+                const data = reportData[this.currentStrategy];
+                let plainText = `${data.hook}\n\n`;
+                plainText += `${data.body.replace(/<br>/g, '\n')}\n\n`;
+                data.features.forEach(f => plainText += `${f.replace(/<\/?[^>]+(>|$)/g, "")}\n`);
+                plainText += `\n${data.cta}\n\nبصمة ديجيتال | 01029871397`;
+
+                navigator.clipboard.writeText(plainText).then(() => {
+                    const msg = document.createElement('div');
+                    msg.textContent = '✅ تم نسخ النص بنجاح!';
+                    msg.className = 'fixed bottom-5 right-5 bg-slate-800 text-white px-6 py-3 rounded-lg shadow-lg font-bold z-50 fade-in';
+                    document.body.appendChild(msg);
+                    setTimeout(() => msg.remove(), 3000);
+                });
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => appState.init());
+    </script>
+</body>
+</html>
